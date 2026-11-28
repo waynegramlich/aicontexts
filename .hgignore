@@ -1,6 +1,8 @@
 syntax: glob
 .git/
 *~
+\#*#
+.#*
 *.orig
 __pycache__/
 .mypy_cache/
@@ -10,3 +12,6 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+# Files kept in the tree but never versioned.
+untracked/

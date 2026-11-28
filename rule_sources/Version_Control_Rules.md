@@ -20,7 +20,8 @@ if missing:
         f"creating {missing}.  Is it OK to create these?"
     )
     if answer == "yes":
-        # `.gitignore` ignores `.hg/`; `.hgignore` ignores `.git/`.
+        # `.gitignore` ignores `.hg/`; `.hgignore` ignores `.git/`;
+        # both ignore `untracked/`.
         create(missing)
     else:
         create(".no_version_control_rules")
@@ -38,10 +39,12 @@ if missing:
 ```
 
 The version control rules are:
-* If `.hgignore` does not ignore `.git/`, or `.gitignore` does not ignore
-  `.hg/`, Claude tells the User and asks whether to add the entry.
+* If `.hgignore` does not ignore `.git/`, `.gitignore` does not ignore
+  `.hg/`, or either does not ignore `untracked/`, Claude tells the User
+  and asks whether to add the entry.
 * Claude has exclusive use of `hg`.
-* Claude does its regular checkpoints into `hg`.
+* Claude does its regular checkpoints into `hg`, with `hg_checkpoint()`
+  below.
 * When Claude does an `hg` checkpoint, it does not tell the user.
 * The User is allowed to use features of `git`.
 * Claude runs `git commit` and `git push` only through `commit_point()`
@@ -54,12 +57,51 @@ The version control rules are:
   a `stash` that is popped straight back, such as one used to see how
   the committed files behave; for that, prefer the read-only `git show
   HEAD:FILE`, or `git worktree` in a scratch directory.
+* A new file that `left_out()` rejects (binary, over 50K, or named like
+  a secret) goes into neither `hg` nor `git` until the User names it
+  and says to add it.  Files the User keeps but never wants versioned
+  go in `untracked/`.  Only new files are checked: a tracked file that
+  later grows or turns binary, or a secret under an innocent name, is
+  not caught.
 * Either side may propose a commit.  When the User says they are
   getting ready to do a commit (e.g. by mentioning `git commit`),
   Claude calls `commit_point("User")`; when Claude thinks the work is
   at a reasonable point, it calls `commit_point("Claude")`.
 
 ```python
+def left_out(path: str) -> str:
+    """Why a new file stays out of `hg` and `git` ("": it does not)."""
+    if is_binary(path):  # A NUL byte in its first 8 KB.
+        return "binary"
+    if size(path) > 50 * 1024:
+        return "over 50K"
+    if looks_like_a_secret(path):
+        # `.env*`, `*.pem`, `*.key`, `*.p12`, `id_rsa*`, `id_ed25519*`.
+        return "named like a secret"
+    return ""
+
+
+def files_left_out() -> dict[str, str]:
+    """The new files to leave out, each with why."""
+    left: dict[str, str] = {}
+    # New: untracked, not ignored, and not a tracked file moved.
+    for path in new_files():
+        why: str = left_out(path)
+        if why and not user_said_to_add(path):
+            left[path] = f"{why}, {human_size(path)}"
+    return left
+
+
+def hg_checkpoint() -> None:
+    """A checkpoint, not told to the user, that leaves out new files
+    `left_out()` rejects."""
+    excludes: list[str] = [
+        f"--exclude=path:{path}" for path in files_left_out()
+    ]
+    run(["hg", "addremove", *excludes])
+    run(["hg", "commit", "-m", "Checkpoint: WHAT_CHANGED"])
+
+
 def commit_blockers() -> list[str]:
     """The reasons the work is not ready to commit (none: it is)."""
     blockers: list[str] = []
@@ -97,9 +139,23 @@ def commit_point(proposer: str) -> None:
     hg_checkpoint()
     run("git add -A")  # In the directory that contains `.git/`.
 
+    # Unstage the new files `left_out()` rejects, and say which, so
+    # that the user can name one to add.
+    left: dict[str, str] = files_left_out()
+    for path in left:
+        run(["git", "restore", "--staged", path])
+    if left:
+        tell_user("Left out: " + "; ".join(
+            f"`{path}` ({why})" for path, why in left.items()) +
+            ".  Name one to add it; `untracked/` is for files to keep.")
+
     # Claude drafts a message; the user rejects it, commits with
-    # their own, or accepts Claude's as is.
-    draft: str = draft_commit_message()
+    # their own, or accepts Claude's as is.  Claude's draft ends with
+    # its trailer, shown to the user as part of the message.
+    draft: str = (
+        draft_commit_message()
+        + "\n\nCo-Authored-By: Claude MODEL <noreply@anthropic.com>"
+    )  # `MODEL` is the model's name, e.g. `Opus 5.5`.
     answer: str = ask_user(
         f"Commit with this message?\n\n{draft}\n\n"
         "(no; mine, and you run `git commit` yourself; or yes)"

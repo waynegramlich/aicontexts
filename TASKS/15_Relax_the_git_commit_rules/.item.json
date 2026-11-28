@@ -1,0 +1,16 @@
+{
+  "state": "Open",
+  "created": "2026-11-28T20:55:16Z",
+  "updated": "2026-11-28T20:55:16Z",
+  "history": [
+    {
+      "state": "Pending",
+      "time": "2026-11-28T20:55:16Z"
+    },
+    {
+      "state": "Open",
+      "time": "2026-11-28T20:55:16Z"
+    }
+  ],
+  "tag": "rgcr"
+}

@@ -1,5 +1,7 @@
-# Emacs back up files.
+# Emacs back up, auto-save and lock files.
 *~
+\#*#
+.#*
 
 # Claude's Mercurial checkpoints.
 .hg/
@@ -11,3 +13,6 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+# Files kept in the tree but never versioned.
+untracked/
