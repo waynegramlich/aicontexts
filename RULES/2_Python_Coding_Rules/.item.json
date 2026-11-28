@@ -14,7 +14,7 @@
   ],
   "tag": "pcr",
   "source": "rule_sources/Python_Coding_Rules.md",
-  "sha256": "3d6760a98bac45c6f289ec4da81d8e91afd1e38e02813c16b0a0fbbd92e90d96",
-  "refreshed": "2026-11-03T15:42:26Z",
+  "sha256": "3afd6f7df221b4ea97131d5172416f7e8aac96f45c29b6751c3ddca0c3a4bae6",
+  "refreshed": "2026-11-25T05:58:44Z",
   "title": "Python Coding Rules"
 }
