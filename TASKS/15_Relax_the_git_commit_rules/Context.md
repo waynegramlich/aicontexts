@@ -28,13 +28,16 @@ Sessions of 2026-11-28 (transcript
   commit can hide growth (rare).  Measuring scripts were in the
   session scratchpad (`git_growth.sh`, `hg_growth.py`).
 
+* Committed 3dff25d and pushed.  Copied the new `R.vcr` (by `aic r
+  ls` there) into `ezpkg`, `solidcraft`, `scraftcam`, `scraftpybind`;
+  `catxtract` and `scraftlinuxcnc` had every rule sourced from the
+  vanished `../scraftcnc`, now `../aicontexts/rule_sources/`.  Their
+  git changes are left to the user (`ezpkg` is low priority).
+  `solidcraft`'s AppImage moved to its `untracked/`.
+
 ## Remaining plan
 
-* Copy the new `R.vcr` into the other projects that use it:
-  `ezpkg`, `solidcraft` (source `../aicontexts/rule_sources/...`),
-  `scraftcam`, `scraftpybind` (source `../aicontexts/RULES/...`),
-  `catxtract`, `scraftlinuxcnc` (source `../scraftcnc/...`, which is
-  gone: they need a working source).  `aic` will do this
-  automatically later; by hand for now.
-* `solidcraft`: move the untracked 187 MB AppImage to `untracked/`.
-* #19: watch the new rule work in a fresh session.
+* `solidcraft` and `catxtract` may be deleted (the user's call):
+  neither was renamed; `scraftpybind` copied `solidcraft`'s code
+  and `scraftcam` holds `catxtract.py`.
+* #19: watch the new rule work in a fresh session, then close.

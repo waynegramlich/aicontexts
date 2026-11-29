@@ -1,6 +1,5 @@
 <!-- Written by ai_contexts; do not edit. -->
-@15_Relax_the_git_commit_rules/Details.md
-@15_Relax_the_git_commit_rules/Context.md
+@15_Relax_the_git_commit_rules/Summary.md
 @14_Release_version_0.2.0/Summary.md
 @13_Shrink_the_startup_context/Summary.md
 @12_Push_the_code_base_to_GitHub/Summary.md
