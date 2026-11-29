@@ -14,7 +14,7 @@
   ],
   "tag": "vcr",
   "source": "rule_sources/Version_Control_Rules.md",
-  "sha256": "cac530ef4f8b295d15ad44ad76efd72a3c4e7dcf433d6a6eb32ec345dc374b8c",
-  "refreshed": "2026-11-28T20:34:47Z",
+  "sha256": "eccb99dc355de6c26230697ee02f0501a9b87b8b4e7a84ab1c829d0af2b77f72",
+  "refreshed": "2026-11-29T14:37:07Z",
   "title": "Version Control Rules"
 }

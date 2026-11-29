@@ -62,7 +62,10 @@ The version control rules are:
   and says to add it.  Files the User keeps but never wants versioned
   go in `untracked/`.  Only new files are checked: a tracked file that
   later grows or turns binary, or a secret under an innocent name, is
-  not caught.
+  not caught here.
+* A commit (`hg` or `git`) that grows its repository by more than
+  `GROWTH_LIMIT` is undone at once, by `undo_if_too_big()`, and is not
+  pushed.  This catches what `left_out()` misses.
 * Either side may propose a commit.  When the User says they are
   getting ready to do a commit (e.g. by mentioning `git commit`),
   Claude calls `commit_point("User")`; when Claude thinks the work is
@@ -92,14 +95,48 @@ def files_left_out() -> dict[str, str]:
     return left
 
 
-def hg_checkpoint() -> None:
+# Real commits grow `.git/` by up to about 0.7 MB (`scraftcam`'s
+# largest: renames and cleanups touching 70-95 files); a stray
+# binary or data file is usually far larger.
+GROWTH_LIMIT: int = 2 * 1024 * 1024
+
+
+def repo_size(repo: str) -> int:
+    """The bytes `du` counts in `.git/` (repo "git") or `.hg/store`
+    (repo "hg")."""
+
+
+def undo_if_too_big(repo: str, before: int) -> bool:
+    """Whether the commit just made in `repo` grew it by more than
+    `GROWTH_LIMIT` from `before`; if so, it is undone, its changes
+    left staged (`git`) or added (`hg`), and the user is told."""
+    growth: int = repo_size(repo) - before
+    if growth <= GROWTH_LIMIT or user_said_growth_is_intended():
+        return False
+    match repo:
+        case "git":
+            run(["git", "reset", "--soft", "HEAD~1"])
+        case "hg":
+            # Removes the commit's data; `hg strip` would keep it in
+            # a backup bundle.
+            run(["hg", "rollback"])
+    tell_user(f"That {repo} commit grew the repository by "
+              f"{human_size(growth)}, over 2 MB, so it is undone.  "
+              f"Its largest files: {largest_files_in_commit()}.  "
+              "Move one to `untracked/`, or say the growth is intended.")
+    return True
+
+
+def hg_checkpoint() -> bool:
     """A checkpoint, not told to the user, that leaves out new files
-    `left_out()` rejects."""
+    `left_out()` rejects; whether it was kept (not too big)."""
     excludes: list[str] = [
         f"--exclude=path:{path}" for path in files_left_out()
     ]
     run(["hg", "addremove", *excludes])
+    before: int = repo_size("hg")
     run(["hg", "commit", "-m", "Checkpoint: WHAT_CHANGED"])
+    return not undo_if_too_big("hg", before)
 
 
 def commit_blockers() -> list[str]:
@@ -136,7 +173,8 @@ def commit_point(proposer: str) -> None:
     # Get ready: notes, checkpoint, staging.
     for item in open_ai_contexts_items():
         bring_up_to_date(item.context_md)
-    hg_checkpoint()
+    if not hg_checkpoint():
+        return  # Too big: fix it first.
     run("git add -A")  # In the directory that contains `.git/`.
 
     # Unstage the new files `left_out()` rejects, and say which, so
@@ -160,6 +198,7 @@ def commit_point(proposer: str) -> None:
         f"Commit with this message?\n\n{draft}\n\n"
         "(no; mine, and you run `git commit` yourself; or yes)"
     )
+    before: int = repo_size("git")
     match answer:
         case "no":
             return  # No commit; the changes stay staged.
@@ -169,6 +208,8 @@ def commit_point(proposer: str) -> None:
             wait_until_user_says_committed()
         case "yes":
             run(["git", "commit", "-m", draft])
+    if undo_if_too_big("git", before):
+        return  # Not pushed.
 
     # Push when there is a remote.
     if git_remotes():
