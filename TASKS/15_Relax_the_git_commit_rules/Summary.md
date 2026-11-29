@@ -20,4 +20,4 @@ changes only `R.vcr` now.  The new rule was copied into `ezpkg`,
 `../scraftcnc`, now `../aicontexts/rule_sources/`).  Commits 401fff4,
 fd521b5, 3dff25d.  `solidcraft` and `catxtract` were not renamed into
 `scraftcam`; their code was copied to `scraftpybind` and `scraftcam`,
-and deleting them is the user's call.
+and both were deleted (2026-11-29, the user's decision).
