@@ -13,8 +13,11 @@ HTML comments stay: imports strip them, so they cost no tokens.
   findings before calling it done: `ruff check` (`--fix` ok), `ruff
   format --line-length 79`, `mypy --strict`, `pylint`, with the
   project's configs: `ruff.toml` has `extend-select = ["B", "E", "W"]`;
-  `[tool.mypy]` has `strict`, `warn_unreachable` and `enable_error_code
-  = ["ignore-without-code", "redundant-expr", "truthy-bool"]`.
+  `mypy`'s (`[mypy]` in `mypy.ini`, or `[tool.mypy]` in
+  `pyproject.toml`) has `strict`, `warn_unreachable` and
+  `enable_error_code = ["ignore-without-code", "redundant-expr",
+  "truthy-bool", "explicit-override"]`: every overriding method is
+  marked `@override` (`typing.override`, or a shim before 3.12).
 * Fix findings where reasonable (unused arg -> `_name`; many args ->
   some keyword-only).  Quiet a deliberate one only by its code or name,
   with a comment saying why.  Project-wide ignores need the user's
