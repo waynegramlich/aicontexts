@@ -57,7 +57,10 @@ When the base's interface must change:
   takes `#m`, `#o`, `#q`, ... (`#m01` to `#m99`, then `#o01`), the
   application `#n`, `#p`, `#r`, ....  Numbers already given out
   keep their meaning.
-* After its last letter, the base starts again at `#101`, `#102`,
-  ..., the application at `#201`, `#202`, ....
+* Each number is a letter and two digits, as the General AI Rules
+  say: after `#o99` comes the series' next letter, `#q01`; after its
+  last single letter, the series goes on with doubled letters (the
+  base `#mm01`, `#oo01`, ...; the application `#nn01`, `#pp01`,
+  ...).
 * A number from the other side is written with its collection's tag
   when it could be mistaken (`` `T.g~6` #b14 ``).

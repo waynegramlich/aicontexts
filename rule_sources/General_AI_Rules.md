@@ -12,8 +12,12 @@ project.
   `TASKS/Issue_Counter.md`, "the next new one is #N"), every such
   list continues it instead, never a fresh 1, 2, 3, even in a
   session's first list; the counter is moved on as numbers are given
-  out.  An item's parts are letters: #590a, #590b.  Each item is
+  out.  An item's parts are letters: #q05a, #q05b.  Each item is
   labeled `#N:` alone, never `1. #N:`.
+* A sticky number is a letter and exactly two digits, never three:
+  `#a01` to `#a99`, then the next letter, `#b01`.  After `#z99` come
+  doubled letters, `#aa01`.  A counter that hands out several series
+  (the Split Project Rules) skips the letters that are not its own.
 * When a list is given again, keep each item's number, so that the
   user's answers still match; a new item gets the next number, and a
   finished one is marked done rather than dropped and renumbered.
