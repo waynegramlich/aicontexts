@@ -3,9 +3,12 @@
 The Claude Code Session rules are:
 * Coding sessions are broken into planned steps labeled `#Sn`, where `n` is a
   positive integer starting from 1.  Coding plans are not rigid; they can be
-  changed and rearranged as needed.  In general, at the end of a Step, the
-  AI context is saved into a file and a `git commit` and `git push` is
-  performed.  It may be followed by a `/clear`.
+  changed and rearranged as needed.  In general, at the end of a Step, a
+  `git commit` and `git push` is performed; the AI context is saved into
+  its files at the end of a round of Steps and before a `/clear`.
+* A round's Steps each write basic tests with the code; the heavy checks
+  of the tests (e.g. mutation checks) are one Step at the round's end,
+  run in a scratch copy while the user tours the result.
 * In order to conserve tokens, a coding Step is broken into smaller chunks
   of effort.  These effort chunks are typically limited to a modest number of
   minutes (e.g. 3 minutes).  After each chunk, report the tokens used,

@@ -57,11 +57,13 @@ does.
    Claude proposes only with none ("This is a reasonable point for a
    `git commit`.  Commit now?"); when the user proposes with some,
    Claude names them and asks "Commit anyway?".
-2. Claude brings every open item's `Context.md` up to date, takes a
-   checkpoint (stopping if it was too big), runs `git add -A` where
-   `.git/` is, unstages the files left out, and names them ("Left
-   out: `PATH` (why, size).  Name one to add it; `untracked/` is for
-   files to keep.").
+2. Claude takes a checkpoint (stopping if it was too big), runs `git
+   add -A` where `.git/` is, unstages the files left out, and names
+   them ("Left out: `PATH` (why, size).  Name one to add it;
+   `untracked/` is for files to keep.").  The open items' `Context.md`
+   are brought up to date at the end of a round of steps and before a
+   `/clear`, not at every commit; the commit messages say what each
+   step did.
 3. Claude drafts a message ending `Co-Authored-By: Claude MODEL
    <noreply@anthropic.com>` (`MODEL` e.g. `Opus 5.5`) and asks:
    "Commit with this message? (no; mine, and you run `git commit`

@@ -8,6 +8,9 @@ project.
 * Number every list that the user may answer item by item: issues,
   open questions, choices and next steps (1, 2, 3, ...).  The user
   answers by number (e.g. "#2: Fix.  #3: Later.").
+* `#0:` is never an item's number: it marks what follows as about
+  no numbered item in particular (a remark, a request, a new
+  subject).
 * Where the project keeps a shared counter of sticky numbers (e.g.
   `TASKS/Issue_Counter.md`, "the next new one is #N"), every such
   list continues it instead, never a fresh 1, 2, 3, even in a
